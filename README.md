@@ -54,8 +54,7 @@ turn them on in Settings › Features. Each one saves either to a file Nebula ow
 `~/.config/hypr/nebula/`, or into a marked block at the end of a file of yours that you
 pick. Nebula never rewrites anything outside that block.
 
-It also sets up kitty (`~/.config/kitty/kitty.conf`), the Starship prompt and the Nebula
-greeter, a fastfetch header in your palette that opens each new terminal, again offering
+It also sets up kitty (`~/.config/kitty/kitty.conf`) and the Starship prompt, again offering
 a backup first.
 
 > [!IMPORTANT]

@@ -307,7 +307,7 @@ PACMAN_PKGS=(
   qt6-base qt6-declarative qt6-wayland qt6-svg qt6-multimedia qt6-shadertools
   libqalculate
   noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-fira-sans ttf-fira-code ttf-jetbrains-mono ttf-firacode-nerd
-  kitty fastfetch librsvg starship
+  kitty librsvg starship
   gcc cmake extra-cmake-modules
 )
 pacman -Qq quickshell-git &>/dev/null || PACMAN_PKGS+=(quickshell)
@@ -558,49 +558,30 @@ else
   ok "Starter hyprland.lua, lua/ and nebula/ → $HYPR_DIR"
 fi
 
-# ── terminal: kitty, starship, fastfetch greeter ─────────────────────────────
-step "Terminal: kitty, Starship, greeter"
+# ── terminal: kitty, starship ─────────────────────────────────────────────────
+step "Terminal: kitty, Starship"
 KITTY_DIR="$XDG_CONFIG_HOME/kitty"
-FETCH_DIR="$XDG_CONFIG_HOME/fastfetch"
 kb=y
 if $ask; then
-  echo -e "  Back up ${CYAN}$KITTY_DIR${RESET}, ${CYAN}$FETCH_DIR${RESET} and ${CYAN}starship.toml${RESET} before Nebula's versions are copied in? [Y/n]"
+  echo -e "  Back up ${CYAN}$KITTY_DIR${RESET} and ${CYAN}starship.toml${RESET} before Nebula's versions are copied in? [Y/n]"
   read -rp "   ❯ " kb
 fi
 if [[ "${kb,,}" != "n" ]]; then
-  for d in "$KITTY_DIR" "$FETCH_DIR"; do
-    [[ -d "$d" ]] || continue
-    cp -a "$d" "$d.bak.$(date +%s)"
-    ok "Backed up $d"
-  done
+  if [[ -d "$KITTY_DIR" ]]; then
+    cp -a "$KITTY_DIR" "$KITTY_DIR.bak.$(date +%s)"
+    ok "Backed up $KITTY_DIR"
+  fi
   if [[ -f "$XDG_CONFIG_HOME/starship.toml" ]]; then
     cp "$XDG_CONFIG_HOME/starship.toml" "$XDG_CONFIG_HOME/starship.toml.bak.$(date +%s)"
     ok "Backed up $XDG_CONFIG_HOME/starship.toml"
   fi
 fi
 
-mkdir -p "$KITTY_DIR" "$FETCH_DIR"
+mkdir -p "$KITTY_DIR"
 cp "$INSTALL_DIR/config/kitty/kitty.conf" "$KITTY_DIR/"
 [[ -f "$KITTY_DIR/colors.conf" ]] || cp "$INSTALL_DIR/config/kitty/colors.conf" "$KITTY_DIR/"
-install -m755 "$INSTALL_DIR/config/fastfetch/nebula-fetch" "$FETCH_DIR/nebula-fetch"
 cp "$INSTALL_DIR/config/starship.toml" "$XDG_CONFIG_HOME/starship.toml"
-ok "kitty.conf → $KITTY_DIR, starship.toml → $XDG_CONFIG_HOME, nebula-fetch → $FETCH_DIR"
-
-GREETER="$FETCH_DIR/nebula-fetch"
-for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
-  [[ -f "$rc" ]] || continue
-  extra=(); [[ "$rc" == *zshrc ]] && extra=("$XDG_CONFIG_HOME/zshrc")
-  if grep -rqs "nebula-fetch" "$rc" "${extra[@]}"; then
-    ok "Greeter already in $rc"
-  else
-    printf '\n# Nebula greeter\n[[ $- == *i* && -x "%s" ]] && "%s"\n' "$GREETER" "$GREETER" >> "$rc"
-    ok "Greeter added to $rc"
-  fi
-done
-if [[ -f "$FISH_CONF" ]] && ! grep -q "nebula-fetch" "$FISH_CONF"; then
-  printf '\n# Nebula greeter\nstatus is-interactive; and test -x "%s"; and "%s"\n' "$GREETER" "$GREETER" >> "$FISH_CONF"
-  ok "Greeter added to $FISH_CONF"
-fi
+ok "kitty.conf → $KITTY_DIR, starship.toml → $XDG_CONFIG_HOME"
 
 for sh in bash zsh; do
   rc="$HOME/.${sh}rc"
